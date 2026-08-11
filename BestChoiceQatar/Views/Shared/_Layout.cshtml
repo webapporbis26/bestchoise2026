@@ -476,6 +476,42 @@
                 };
             });
 
+            // Explicitly handle ISO Certificate click to trigger the Bootstrap modal
+            const isoLink = document.querySelector('a[data-bs-target="#isoPdfModal"]');
+            if (isoLink) {
+                isoLink.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    forceCloseAll();
+                    const modalEl = document.getElementById('isoPdfModal');
+                    if (modalEl) {
+                        if (typeof bootstrap !== "undefined") {
+                            const myModal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                            myModal.show();
+                        } else {
+                            // Fallback to manual display if Bootstrap JS didn't load (e.g. offline/blocked CDN)
+                            modalEl.classList.add('show');
+                            modalEl.style.display = 'block';
+                            document.body.classList.add('modal-open');
+                            
+                            const backdrop = document.createElement('div');
+                            backdrop.className = 'modal-backdrop fade show';
+                            document.body.appendChild(backdrop);
+                            
+                            const dismissModal = () => {
+                                modalEl.classList.remove('show');
+                                modalEl.style.display = 'none';
+                                document.body.classList.remove('modal-open');
+                                backdrop.remove();
+                            };
+                            
+                            const closeBtn = modalEl.querySelector('[data-bs-dismiss="modal"]');
+                            if (closeBtn) closeBtn.onclick = dismissModal;
+                            backdrop.onclick = dismissModal;
+                        }
+                    }
+                });
+            }
+
             document.addEventListener("keydown", e => { if (e.key === "Escape") forceCloseAll(); });
         })();
     </script>
